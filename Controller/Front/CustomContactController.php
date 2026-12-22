@@ -7,6 +7,7 @@ namespace CustomContact\Controller\Front;
 use CustomContact\Event\CustomContactEvent;
 use CustomContact\Model\CustomContact;
 use CustomContact\Model\CustomContactQuery;
+use CustomContact\Service\SubmissionSanitizer;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,11 +37,17 @@ class CustomContactController extends BaseFrontController
     #[Route('', name: 'send', methods: ['POST'])]
     public function sendCustomContact(
         EventDispatcherInterface $dispatcher,
+        SubmissionSanitizer $sanitizer,
         Request $request,
         string $code,
     ): Response {
         $successUrl = URL::getInstance()->absoluteUrl('/custom_contact/'.$code.'/success');
         $postedFields = $request->request->all();
+
+        // A bot is told it succeeded, and nothing is sent.
+        if ($sanitizer->isBot($postedFields)) {
+            return new RedirectResponse($successUrl);
+        }
 
         $customContact = $this->findForm($code);
 

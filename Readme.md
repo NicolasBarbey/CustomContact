@@ -56,3 +56,4 @@ Example basic of field configuration (Json):
 * The forms are listed in the module configuration screen and edited in `/admin/custom_contact`.
 * The public form is `/custom_contact/<code>` (Twig templates in `templates/frontOffice/flexy/custom_contact/`).
 * The Smarty loops `custom_contact_loop` and `custom_contact_field_loop` are gone.
+* A hidden `_customer_email` field is a honeypot: a submission that fills it is ignored.

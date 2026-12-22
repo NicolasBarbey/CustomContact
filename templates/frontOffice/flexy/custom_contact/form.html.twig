@@ -46,6 +46,11 @@
                 </p>
             {% endfor %}
 
+            {# Honeypot: hidden from visitors, a bot that fills it is ignored. #}
+            <p hidden aria-hidden="true">
+                <label>Email <input type="text" name="_customer_email" tabindex="-1" autocomplete="off"></label>
+            </p>
+
             <p><button type="submit">{{ 'Validate'|trans({}, 'customcontact.fo.flexy') }}</button></p>
         </form>
     </div>
