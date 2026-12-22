@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ custom_contact.title }}{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <h1>{{ custom_contact.title }}</h1>
+
+        <form action="/custom_contact/{{ code }}" method="post" enctype="multipart/form-data">
+            {% for field in fields %}
+                {% set name = field.name ?? field.label %}
+                {% set type = field.type ?? 'text' %}
+                {% set id = 'custom-contact-' ~ loop.index %}
+
+                <p>
+                    <label for="{{ id }}">{{ field.label }}{% if field.required %} <span>*</span>{% endif %} :</label>
+
+                    {% if type == 'file' %}
+                        <input type="file" id="{{ id }}" name="{{ name }}[]" accept=".pdf,.jpg,.jpeg,.png" multiple>
+                    {% elseif type == 'textarea' %}
+                        <textarea id="{{ id }}" name="{{ name }}" rows="{{ field.rows ?? 10 }}" placeholder="{{ field.placeholder ?? '' }}"{% if field.required %} required{% endif %}></textarea>
+                    {% elseif type == 'select' %}
+                        {% set multiple = field['Liste selection multiple'] ?? false %}
+                        <select id="{{ id }}" name="{{ name }}{{ multiple ? '[]' : '' }}"{% if multiple %} multiple{% endif %}{% if field.required %} required{% endif %}>
+                            {% for option in field['Options select'] ?? [] %}
+                                <option value="{{ option }}">{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    {% elseif type == 'select-contact' %}
+                        <select id="{{ id }}" name="{{ name }}"{% if field.required %} required{% endif %}>
+                            {% for contact in field['Liste email contact'] ?? [] %}
+                                <option value="{{ contact.email }}">{{ contact.label }}</option>
+                            {% endfor %}
+                        </select>
+                    {% elseif type == 'checkbox' or type == 'radio' %}
+                        {% set choices = type == 'checkbox' ? (field['Labels cases a cocher'] ?? []) : (field['Labels boutons radio'] ?? []) %}
+                        {% for choice in choices %}
+                            <label>
+                                <input type="{{ type }}" name="{{ name }}{{ type == 'checkbox' ? '[]' : '' }}" value="{{ choice }}"{% if type == 'radio' and field.required %} required{% endif %}>
+                                {{ choice }}
+                            </label>
+                        {% endfor %}
+                    {% else %}
+                        <input type="{{ type }}" id="{{ id }}" name="{{ name }}" placeholder="{{ field.placeholder ?? '' }}"{% if field.required %} required{% endif %}>
+                    {% endif %}
+                </p>
+            {% endfor %}
+
+            <p><button type="submit">{{ 'Validate'|trans({}, 'customcontact.fo.flexy') }}</button></p>
+        </form>
+    </div>
+{% endblock %}

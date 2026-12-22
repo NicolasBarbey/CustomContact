@@ -1,5 +1,12 @@
 # Custom Contact
 
+> Thelia 3 port (2.0.0) of thelia/custom-contact-module 1.0.14, kept in `local/modules` until a Thelia 3 release is
+> published upstream (thelia-modules/CustomContact). Schema identical to 1.0.14. Changes from 1.0.14: Twig back-office,
+> front and email templates, `#[Route]` attributes instead of `routing.xml`, access rights checked on every back-office
+> action, token-checked deletion in POST, form labels added to the translatable strings instead of replacing them,
+> honeypot field and flattened array values on submission, 404 on an unknown form code, the Smarty loops and the
+> OpenAPI controller removed.
+
 This module allows you to create custom contact
 
 ## Installation
@@ -44,8 +51,8 @@ Example basic of field configuration (Json):
 ]
 ```
 
-## Loop
+## Version 2 (Thelia 3.4)
 
-[custom_contact_loop]
-
-[custom_contact_field_loop]
+* The forms are listed in the module configuration screen and edited in `/admin/custom_contact`.
+* The public form is `/custom_contact/<code>` (Twig templates in `templates/frontOffice/flexy/custom_contact/`).
+* The Smarty loops `custom_contact_loop` and `custom_contact_field_loop` are gone.

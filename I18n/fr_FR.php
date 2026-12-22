@@ -1,6 +1,8 @@
 <?php
 
-return array(
+declare(strict_types=1);
+
+return [
     'Add a new form' => 'Ajouter un nouveau formulaire',
     'Code' => 'Code',
     'Contact to {$store_name}' => 'Contact de {$store_name}',
@@ -11,6 +13,8 @@ return array(
     'Success message' => 'Message de succès',
     'Title' => 'Titre',
     'Update ' => 'Mettre à jour',
-    "Multiple selection" => "Sélection multiple",
-    "Options" => "Options",
-);
+    'Multiple selection' => 'Sélection multiple',
+    'Options' => 'Options',
+    'Form saved' => 'Formulaire enregistré',
+    'Form deleted' => 'Formulaire supprimé',
+];

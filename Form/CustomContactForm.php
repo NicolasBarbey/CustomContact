@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace CustomContact\Form;
 
 use CustomContact\CustomContact;
@@ -16,95 +18,77 @@ use Thelia\Form\BaseForm;
 
 class CustomContactForm extends BaseForm
 {
-
-    protected function buildForm()
+    protected function buildForm(): void
     {
+        $codeHelp = $this->trans('Les caractères autorisés sont les lettres, les chiffres le signe - et le signe _');
+
         $this->formBuilder
-            ->add(
-                'id',
-                HiddenType::class,
-                options: [
-                    'label' => Translator::getInstance()->trans('The form ID', [], CustomContact::DOMAIN_NAME)
-                ]
-            )
-            ->add(
-                'title',
-                TextType::class,
-                options: [
-                    'required' => true,
-                    'label' => Translator::getInstance()->trans('Title', [], CustomContact::DOMAIN_NAME)
-                ]
-            )
-            ->add(
-                'code',
-                TextType::class,
-                options: [
-                    'required' => true,
-                    'constraints' => [
-                        new Regex('/^[A-Za-z0-9_-]+$/', $this->translator->trans('Les caractères autorisés sont les lettres, les chiffres le signe - et le signe _', [], CustomContact::DOMAIN_NAME)),
-                        new Callback([$this, 'checkUnicity'])
-                    ],
-                    'label' => Translator::getInstance()->trans('Code', [], CustomContact::DOMAIN_NAME),
-                    'label_attr' => [
-                        'help' => $this->translator->trans('Les caractères autorisés sont les lettres, les chiffres le signe - et le signe _', [], CustomContact::DOMAIN_NAME),
-                    ],
-                ]
-            )
-            ->add(
-                'field_configuration',
-                TextareaType::class,
-                options: [
-                    'required' => true,
-                    'label' => Translator::getInstance()->trans('Field configuration', [], CustomContact::DOMAIN_NAME)
-                ]
-            )
-            ->add(
-                'receiver_email',
-                TextType::class,
-                options: [
-                    'required' => true,
-                    'label' => Translator::getInstance()->trans('Receiver emails', [], CustomContact::DOMAIN_NAME),
-                    'label_attr' => [
-                        'help' => $this->translator->trans('Vous pouvez indiquer une ou plusieurs adresses email séparé&es par des virgules', [], CustomContact::DOMAIN_NAME),
-                    ],
-                ]
-            )
-            ->add(
-                'return_url',
-                TextType::class,
-                options: [
-                    'required' => false,
-                    'label' => Translator::getInstance()->trans('Return url', [], CustomContact::DOMAIN_NAME)
-                ]
-            )
-            ->add(
-                'success_message',
-                TextareaType::class,
-                options: [
-                    'required' => false,
-                    'label' => Translator::getInstance()->trans('Success message', [], CustomContact::DOMAIN_NAME)
-                ]
-            )
-            ;
+            ->add('id', HiddenType::class, [
+                'label' => $this->trans('The form ID'),
+            ])
+            ->add('title', TextType::class, [
+                'required' => true,
+                'label' => $this->trans('Title'),
+            ])
+            ->add('code', TextType::class, [
+                'required' => true,
+                'constraints' => [
+                    new Regex('/^[A-Za-z0-9_-]+$/', $codeHelp),
+                    new Callback($this->checkUnicity(...)),
+                ],
+                'label' => $this->trans('Code'),
+                'label_attr' => ['help' => $codeHelp],
+            ])
+            ->add('field_configuration', TextareaType::class, [
+                'required' => true,
+                'constraints' => [new Callback($this->checkFieldConfiguration(...))],
+                'label' => $this->trans('Field configuration'),
+            ])
+            ->add('receiver_email', TextType::class, [
+                'required' => true,
+                'label' => $this->trans('Receiver emails'),
+                'label_attr' => [
+                    'help' => $this->trans('Vous pouvez indiquer une ou plusieurs adresses email séparées par des virgules'),
+                ],
+            ])
+            ->add('return_url', TextType::class, [
+                'required' => false,
+                'label' => $this->trans('Return url'),
+            ])
+            ->add('success_message', TextareaType::class, [
+                'required' => false,
+                'label' => $this->trans('Success message'),
+            ]);
     }
 
-    public function checkUnicity($value, ExecutionContextInterface $context)
+    public function checkUnicity(?string $value, ExecutionContextInterface $context): void
     {
-        $formId = (int) $context->getRoot()->getData()['id'];
+        $data = $context->getRoot()->getData();
+        $formId = (int) ($data['id'] ?? 0);
 
-        $query = CustomContactQuery::create()
+        $count = CustomContactQuery::create()
             ->filterByCode($value)
             ->filterById($formId, Criteria::NOT_EQUAL)
-        ;
+            ->count();
 
-        if ($query->count() > 0) {
-            $context->addViolation(
-                Translator::getInstance()->trans(
-                    "A form with code %code already exists, please une another code.",
-                    [ "%code" => $value ],
-                    CustomContact::DOMAIN_NAME
-                )
-            );
+        if ($count > 0) {
+            $context->addViolation($this->trans(
+                'A form with code %code already exists, please une another code.',
+                ['%code' => $value]
+            ));
         }
+    }
+
+    public function checkFieldConfiguration(?string $value, ExecutionContextInterface $context): void
+    {
+        if (!\is_array(json_decode((string) $value, true))) {
+            $context->addViolation($this->trans('The field configuration is not a valid list of fields'));
+        }
+    }
+
+    /** @param array<string, mixed> $parameters */
+    private function trans(string $id, array $parameters = []): string
+    {
+        return Translator::getInstance()->trans($id, $parameters, CustomContact::DOMAIN_NAME);
     }
 }
