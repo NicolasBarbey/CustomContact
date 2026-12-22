@@ -54,7 +54,7 @@ class CustomContactController extends BaseFrontController
         $dispatcher->dispatch(
             new CustomContactEvent(
                 $customContact,
-                $postedFields,
+                $sanitizer->serialise($postedFields),
                 $request->files->all()
             ),
             CustomContactEvent::SUBMIT

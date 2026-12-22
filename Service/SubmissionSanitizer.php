@@ -19,4 +19,27 @@ final readonly class SubmissionSanitizer
     {
         return !empty($postedFields[self::HONEYPOT_FIELD]);
     }
+
+    /**
+     * The fields as the mail lists them: a list (checkboxes, multiple select) becomes one line, and the underscores
+     * the browser needs in a field name become the spaces of its label. The honeypot is not a field of the form.
+     *
+     * @param array<string, mixed> $postedFields
+     *
+     * @return array<string, mixed>
+     */
+    public function serialise(array $postedFields): array
+    {
+        $serialised = [];
+
+        foreach ($postedFields as $name => $value) {
+            if (self::HONEYPOT_FIELD === $name) {
+                continue;
+            }
+
+            $serialised[str_replace('_', ' ', (string) $name)] = \is_array($value) ? implode(', ', $value) : $value;
+        }
+
+        return $serialised;
+    }
 }
