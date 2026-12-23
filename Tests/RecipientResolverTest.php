@@ -30,6 +30,7 @@ final class RecipientResolverTest extends TestCase
         yield 'a list instead of an address' => [['Contact' => ['sales@example.com']], 'shop@example.com', ['shop@example.com']];
         yield 'several addresses on the form' => [[], 'a@example.com, b@example.com,', ['a@example.com', 'b@example.com']];
         yield 'no address at all' => [[], '', []];
+        yield 'addresses nobody can write to' => [[], 'a@example.com;b@example.com, John Doe, c@example.com', ['c@example.com']];
     }
 
     /**
@@ -40,5 +41,20 @@ final class RecipientResolverTest extends TestCase
     public function testTheRecipients(array $postedFields, string $formEmails, array $expected): void
     {
         self::assertSame($expected, (new RecipientResolver())->resolve(self::FIELDS, $postedFields, $formEmails));
+    }
+
+    public function testAListedContactThatIsNotAnAddressIsIgnored(): void
+    {
+        $fields = [['type' => 'select-contact', 'label' => 'Contact', 'Liste email contact' => [['email' => 'John Doe']]]];
+
+        self::assertSame(['shop@example.com'], (new RecipientResolver())->resolve($fields, ['Contact' => 'John Doe'], 'shop@example.com'));
+    }
+
+    public function testAnAddressTheMailerTakesIsKept(): void
+    {
+        self::assertSame(
+            ['contact@société.fr', 'shop@localhost'],
+            (new RecipientResolver())->resolve([], [], 'contact@société.fr, shop@localhost'),
+        );
     }
 }

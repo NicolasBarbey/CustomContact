@@ -17,7 +17,7 @@ This module allows you to create custom contact
 Add it in your main thelia composer.json file
 
 ```
-composer require thelia/custom-contact-module:~1.0
+composer require thelia/custom-contact-module:~2.0
 ```
 
 ## Usage
@@ -53,3 +53,4 @@ Example basic of field configuration (Json):
 * The public form is `/custom_contact/<code>` (Twig templates in `templates/frontOffice/flexy/custom_contact/`).
 * The Smarty loops `custom_contact_loop` and `custom_contact_field_loop` are gone.
 * A hidden `_customer_email` field is a honeypot: a submission that fills it is ignored.
+* Attachments are limited to PDF, JPG and PNG files of 5 MB at most each, 10 files and 10 MB in total.

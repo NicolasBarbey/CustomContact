@@ -58,12 +58,13 @@ class CustomContactEventListener implements EventSubscriberInterface
             ]
         );
 
-        foreach ($event->getFileFields() as $fileField) {
-            /** @var UploadedFile $file */
-            foreach ((array) $fileField as $file) {
+        // A field posts one file or a list, at any depth in a forged request.
+        $files = $event->getFileFields();
+        array_walk_recursive($files, static function (mixed $file) use ($emailService): void {
+            if ($file instanceof UploadedFile) {
                 $emailService->attach($file->getContent(), $file->getClientOriginalName());
             }
-        }
+        });
 
         $emailService->subject($title);
 
